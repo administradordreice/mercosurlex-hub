@@ -1,0 +1,1776 @@
+import React, { useState } from 'react';
+import {
+  Scale, FileCheck2, ShieldCheck, Globe, Users, Briefcase,
+  FolderOpen, FileSpreadsheet, CreditCard, Calculator, BookOpen,
+  UserPlus, CheckCircle2, AlertTriangle, Download, Upload,
+  Plus, Search, Lock, Mail, Eye, RefreshCw, Gavel, Building2,
+  Landmark, FileText, ArrowRight, Check, Info, Sparkles, DollarSign,
+  Fingerprint, Stamp, Plane, Award, ClipboardList, PenTool
+} from 'lucide-react';
+
+// ==========================================
+// DICIONÁRIO MULTILÍNGUE (PT-BR, ES, EN)
+// ==========================================
+const I18N = {
+  pt: {
+    brand: 'MercosurLex & Docs Hub',
+    subtitle: 'Plataforma Integrada de Serviços Jurídicos, Notariais, Periciais, Imobiliários & Legal Ops — Mercosul',
+    nav: {
+      hire: 'Contratação & Custas',
+      workflow: 'Andamento & Equipe',
+      drive: 'Drive & Planilhas',
+      finance: 'Pagamentos',
+      register: 'Cadastro & LGPD',
+      compliance: 'Guia Mercosul & Regra de Ouro',
+    },
+    roleSwitcher: 'Simular Visão:',
+    roles: { client: 'Cliente', partner: 'Parceiro', team: 'Equipe Interna' },
+    goldenRuleTitle: 'Regra de Ouro de Conformidade (BR • AR • UY • PY)',
+    goldenRuleItems: [
+      'Não assinar nem protocolar em nome próprio petições judiciais ou recursos administrativos que exijam patrocínio de advogado.',
+      'Não emitir parecer jurídico vinculante — apresentar exclusivamente diagnóstico documental, técnico ou administrativo.',
+      'Não lavrar nem autenticar atos com fé pública (escrituras, procurações públicas, reconhecimento de firma), privativos de tabeliães/escribanos.',
+    ],
+    hire: {
+      title: 'Catálogo de Serviços Especializados & Calculadora de Custas',
+      desc: 'Selecione a área de atuação, o serviço específico e o país do Mercosul para calcular honorários, taxas administrativas e emolumentos.',
+      allCategories: 'Todas as Áreas (6 Eixos + Especialidades)',
+      jurisdiction: 'Jurisdição do Ato / Trâmite',
+      currency: 'Moeda de Exibição',
+      urgency: 'Regime de Urgência (+25%)',
+      includeOfficialFees: 'Incluir Taxas Oficiais / Emolumentos / Custas Estimadas',
+      baseFee: 'Honorários Técnicos / Operacionais',
+      officialFee: 'Custas Oficiais / Taxas de Órgão / Cartório',
+      platformFee: 'Taxa de Gestão & Custódia Digital (8%)',
+      total: 'Total Estimado da Contratação',
+      contractBtn: 'Contratar Serviço & Abrir Dossiê',
+      scopeNotice: 'Escopo Técnico-Administrativo Validado:',
+    },
+    workflow: {
+      title: 'Acompanhamento de Dossiês, Diligências e Entregas',
+      desc: 'Ambiente colaborativo: parceiros e equipe adicionam arquivos e atualizações; clientes acompanham e baixam deliverables.',
+      newUpdate: 'Publicar Atualização / Parecer Técnico',
+      placeholder: 'Descreva a diligência realizada, protocolo emitido ou anexo disponibilizado...',
+      publish: 'Registrar no Histórico',
+      status: { in_progress: 'Em Andamento', review: 'Revisão Técnica', completed: 'Concluído' },
+    },
+    drive: {
+      title: 'Drive de Documentos & Planilha de Custas / Cálculos',
+      desc: 'Repositório criptografado por ordem de serviço e planilha colaborativa de despesas, emolumentos e liquidação.',
+      uploadFile: 'Anexar Documento / Laudo / Certidão',
+      spreadsheetTitle: 'Planilha Colaborativa de Custas, Emolumentos e Cálculos',
+      addRow: '+ Adicionar Lançamento',
+    },
+    finance: {
+      title: 'Controle Financeiro, Custódia e Repasse a Parceiros',
+      desc: 'Gestão transparente de pagamentos internacionais no Mercosul, retenção em custódia e split automático.',
+      totalContracted: 'Total Contratado',
+      paidAmount: 'Liquidado',
+      partnerSplit: 'Repasse Parceiros (80%)',
+      payNow: 'Liquidar Fatura (PIX / SWIFT / Cartão)',
+    },
+    register: {
+      title: 'Cadastro de Especialistas, Parceiros e Clientes (Conformidade LGPD)',
+      desc: 'Configure seu perfil profissional, especialidades credenciadas, e-mail secundário de backup e consentimentos de proteção de dados.',
+      backupTitle: 'E-mail de Backup & Contingência de Dossiês',
+      backupDesc: 'Receba cópias criptografadas de recibos, protocolos, laudos e alertas de prazos em um endereço secundário.',
+      lgpdTitle: 'Governança de Dados Pessoais (LGPD Brasil • Ley 18.331 UY • Ley 25.326 AR • Ley 6.534 PY)',
+      saveBtn: 'Salvar Cadastro e Preferências de Segurança',
+    },
+    compliance: {
+      title: 'Guia de Limitação de Serviços e Legislações do Mercosul',
+      desc: 'Matriz regulatória detalhando fronteiras legais, atos administrativos permitidos e tratados internacionais aplicáveis.',
+    },
+  },
+  es: {
+    brand: 'MercosurLex & Docs Hub',
+    subtitle: 'Plataforma Integrada de Servicios Jurídicos, Notariales, Periciales, Inmobiliarios & Legal Ops — Mercosur',
+    nav: {
+      hire: 'Contratación & Tasas',
+      workflow: 'Seguimiento & Equipo',
+      drive: 'Drive & Planillas',
+      finance: 'Pagos',
+      register: 'Registro & Protección de Datos',
+      compliance: 'Guía Mercosur & Regla de Oro',
+    },
+    roleSwitcher: 'Simular Vista:',
+    roles: { client: 'Cliente', partner: 'Socio / Especialista', team: 'Equipo Interno' },
+    goldenRuleTitle: 'Regla de Oro de Cumplimiento Legal (BR • AR • UY • PY)',
+    goldenRuleItems: [
+      'No firmar ni presentar en nombre propio escritos judiciales o recursos administrativos que exijan patrocinio letrado.',
+      'No emitir dictamen jurídico vinculante — presentar exclusivamente diagnóstico documental, técnico o administrativo.',
+      'No autorizar ni autenticar actos con fe pública (escrituras, poderes públicos, certificación de firmas), privativos de escribanos/notarios.',
+    ],
+    hire: {
+      title: 'Catálogo de Servicios Especializados & Cotizador de Tasas',
+      desc: 'Seleccione el área de actuación, el servicio específico y el país del Mercosur para calcular honorarios, tasas administrativas y aranceles.',
+      allCategories: 'Todas las Áreas (6 Ejes + Especialidades)',
+      jurisdiction: 'Jurisdicción del Trámite',
+      currency: 'Moneda',
+      urgency: 'Trámite Urgente (+25%)',
+      includeOfficialFees: 'Incluir Tasas Oficiales / Aranceles Registrales Estimados',
+      baseFee: 'Honorarios Técnicos / Operativos',
+      officialFee: 'Tasas Oficiales / Registro / Catastro',
+      platformFee: 'Tasa de Gestión & Custodia Digital (8%)',
+      total: 'Total Estimado de Contratación',
+      contractBtn: 'Contratar Servicio & Abrir Expediente',
+      scopeNotice: 'Alcance Técnico-Administrativo Validado:',
+    },
+    workflow: {
+      title: 'Seguimiento de Expedientes, Diligencias y Entregas',
+      desc: 'Entorno colaborativo: socios y equipo cargan archivos y avances; clientes supervisan y descargan entregables.',
+      newUpdate: 'Publicar Avance / Informe Técnico',
+      placeholder: 'Describa la diligencia realizada, constancia emitida o documento adjunto...',
+      publish: 'Registrar en Historial',
+      status: { in_progress: 'En Curso', review: 'Revisión Técnica', completed: 'Finalizado' },
+    },
+    drive: {
+      title: 'Drive de Documentos & Planilla de Tasas / Cálculos',
+      desc: 'Repositorio cifrado por orden de servicio y planilla colaborativa de gastos, aranceles y liquidaciones.',
+      uploadFile: 'Adjuntar Documento / Pericia / Certificado',
+      spreadsheetTitle: 'Planilla Colaborativa de Tasas, Aranceles y Cálculos',
+      addRow: '+ Agregar Concepto',
+    },
+    finance: {
+      title: 'Control Financiero, Custodia y Liquidación a Socios',
+      desc: 'Gestión transparente de pagos internacionales en el Mercosur, custodia y distribución automática.',
+      totalContracted: 'Total Contratado',
+      paidAmount: 'Liquidado',
+      partnerSplit: 'Liquidación Socios (80%)',
+      payNow: 'Pagar Factura (PIX / SWIFT / Tarjeta)',
+    },
+    register: {
+      title: 'Registro de Especialistas, Socios y Clientes (Protección de Datos)',
+      desc: 'Configure su perfil profesional, especialidades habilitadas, correo secundario de respaldo y consentimientos.',
+      backupTitle: 'Correo de Respaldo & Contingencia de Expedientes',
+      backupDesc: 'Reciba copias cifradas de recibos, constancias, pericias y alertas de plazos en un correo secundario.',
+      lgpdTitle: 'Gobernanza de Datos Personales (LGPD BR • Ley 18.331 UY • Ley 25.326 AR • Ley 6.534 PY)',
+      saveBtn: 'Guardar Registro y Preferencias de Seguridad',
+    },
+    compliance: {
+      title: 'Guía de Limitación de Servicios y Legislaciones del Mercosur',
+      desc: 'Matriz regulatoria con límites legales, actos administrativos habilitados y tratados internacionales aplicables.',
+    },
+  },
+  en: {
+    brand: 'MercosurLex & Docs Hub',
+    subtitle: 'Integrated Legal Ops, Notarial Support, Forensics, Real Estate & Paralegal Platform — Mercosur',
+    nav: {
+      hire: 'Hire & Fee Quote',
+      workflow: 'Tracking & Team',
+      drive: 'Docs Drive & Sheets',
+      finance: 'Payments',
+      register: 'Onboarding & Privacy',
+      compliance: 'Mercosur Guide & Golden Rule',
+    },
+    roleSwitcher: 'Simulate View:',
+    roles: { client: 'Client', partner: 'Partner / Specialist', team: 'Internal Team' },
+    goldenRuleTitle: 'Golden Compliance Rule Across Mercosur (BR • AR • UY • PY)',
+    goldenRuleItems: [
+      'Do not sign or file judicial pleadings or administrative appeals in your own name where local law requires a licensed attorney.',
+      'Do not issue binding legal opinions — provide strictly documentary, technical, or administrative diagnostics.',
+      'Do not execute or authenticate public-faith instruments (deeds, public powers of attorney, signature notarization), reserved for civil-law notaries (escribanos/tabeliães).',
+    ],
+    hire: {
+      title: 'Specialized Service Catalog & Fee Calculator',
+      desc: 'Select practice pillar, specialized service, and Mercosur jurisdiction to estimate professional fees and official registry costs.',
+      allCategories: 'All Practice Pillars (6 Axes + Specialties)',
+      jurisdiction: 'Jurisdiction',
+      currency: 'Display Currency',
+      urgency: 'Expedited Processing (+25%)',
+      includeOfficialFees: 'Include Estimated Official / Registry / Court Fees',
+      baseFee: 'Technical / Operational Fees',
+      officialFee: 'Official Agency / Registry Costs',
+      platformFee: 'Platform & Escrow Management Fee (8%)',
+      total: 'Total Estimated Quote',
+      contractBtn: 'Hire Service & Open Dossier',
+      scopeNotice: 'Validated Technical-Administrative Scope:',
+    },
+    workflow: {
+      title: 'Dossier Tracking, Fieldwork & Deliverables',
+      desc: 'Collaborative portal: partners and staff upload deliverables and updates; clients track progress and download files.',
+      newUpdate: 'Post Progress Update / Technical Report',
+      placeholder: 'Describe completed filing, certificate obtained, or technical report uploaded...',
+      publish: 'Log Update',
+      status: { in_progress: 'In Progress', review: 'Technical Review', completed: 'Completed' },
+    },
+    drive: {
+      title: 'Document Drive & Collaborative Cost / Calculation Sheet',
+      desc: 'Encrypted repository per service order and editable spreadsheet for registry fees, disbursements, and financial calculations.',
+      uploadFile: 'Upload Document / Expert Report / Certificate',
+      spreadsheetTitle: 'Collaborative Disbursements, Fees & Calculations Sheet',
+      addRow: '+ Add Line Item',
+    },
+    finance: {
+      title: 'Financial Control, Escrow & Partner Payouts',
+      desc: 'Cross-border Mercosur payment tracking, escrow protection, and automated partner split.',
+      totalContracted: 'Total Contracted',
+      paidAmount: 'Settled',
+      partnerSplit: 'Partner Payout (80%)',
+      payNow: 'Pay Invoice (PIX / SWIFT / Card)',
+    },
+    register: {
+      title: 'Specialist, Partner & Client Onboarding (Data Privacy Compliant)',
+      desc: 'Configure professional credentials, accredited specialties, backup email, and statutory data privacy consents.',
+      backupTitle: 'Backup Email & Dossier Contingency',
+      backupDesc: 'Receive encrypted copies of receipts, filings, expert reports, and deadline alerts at a secondary address.',
+      lgpdTitle: 'Personal Data Governance (LGPD BR • Law 18.331 UY • Law 25.326 AR • Law 6.534 PY)',
+      saveBtn: 'Save Profile & Security Settings',
+    },
+    compliance: {
+      title: 'Mercosur Service Scope Limits & Regulatory Guide',
+      desc: 'Jurisdictional compliance matrix covering permissible administrative acts, reserved professions, and regional treaties.',
+    },
+  },
+};
+
+// ==========================================
+// DADOS DE MOEDAS E JURISDIÇÕES MERCOSUL
+// ==========================================
+const CURRENCIES = {
+  BRL: { symbol: 'R$', rate: 1, name: 'Real Brasileiro' },
+  USD: { symbol: 'US$', rate: 0.18, name: 'Dólar Americano' },
+  UYU: { symbol: '$U', rate: 7.45, name: 'Peso Uruguaio' },
+  ARS: { symbol: 'ARS$', rate: 195.0, name: 'Peso Argentino' },
+};
+
+const JURISDICTIONS = [
+  { code: 'BR', name: 'Brasil (Juntas Comerciais, Cartórios, INPI, INSS, PF)', multiplier: 1.0 },
+  { code: 'UY', name: 'Uruguai (DGR, DNPI, BPS, DNM, Catastro)', multiplier: 1.15 },
+  { code: 'AR', name: 'Argentina (IGJ, RPI, INPI, ANSES, Migraciones)', multiplier: 1.1 },
+  { code: 'PY', name: 'Paraguai (DGRP, DINAPI, IPS, Migraciones, SUACE)', multiplier: 0.95 },
+];
+
+// ==========================================
+// 6 EIXOS COMPLETOS + TODAS AS ESPECIALIDADES
+// ==========================================
+const SERVICE_CATEGORIES = [
+  { id: 'all', label: 'Todos os Serviços (18)' },
+  { id: 'eixo1', label: '1. Gestão Documental, Registral & Imobiliária' },
+  { id: 'eixo2', label: '2. Legalização Empresarial, Marcas & Licitações' },
+  { id: 'eixo3', label: '3. Perícia Grafotécnica, Cálculos & OSINT' },
+  { id: 'eixo4', label: '4. Mediação, Arbitragem, Preposto & Cobrança' },
+  { id: 'eixo5', label: '5. Agente Previdenciário & Agente de Imigração' },
+  { id: 'eixo6', label: '6. Correspondente Jurídico & Legal Ops (B2B)' },
+];
+
+const SERVICES_CATALOG = [
+  // EIXO 1: Gestão Documental, Registral e Imobiliária Extrajudicial
+  {
+    id: 'srv-101',
+    category: 'eixo1',
+    badge: 'Due Diligence Documental',
+    title: 'Due Diligence Documental Imobiliária e Empresarial (Pré-Análise)',
+    baseBRL: 950,
+    officialBRL: 320,
+    sla: '3 a 5 dias úteis',
+    scope: 'Levantamento de certidões negativas, matrículas (partidas/inscripciones), históricos de propriedade, ônus reais, dívidas fiscais e situação cadastral, sem parecer jurídico vinculante.',
+  },
+  {
+    id: 'srv-102',
+    category: 'eixo1',
+    badge: 'Regularização de Imóveis',
+    title: 'Regularização de Imóveis & Instrução Fundiária / Edilícia',
+    baseBRL: 1650,
+    officialBRL: 540,
+    sla: '7 a 15 dias úteis',
+    scope: 'Organização de pastas documentais, plantas, memoriais descritivos e requerimentos administrativos para retificação de área, averbação de construção, desmembramento ou usucapião extrajudicial (antes da etapa privativa do advogado/escribano).',
+  },
+  {
+    id: 'srv-103',
+    category: 'eixo1',
+    badge: 'Despachadoria Registral',
+    title: 'Despachadoria e Trâmites Administrativos em Cartórios e Órgãos Públicos',
+    baseBRL: 680,
+    officialBRL: 260,
+    sla: '2 a 6 dias úteis',
+    scope: 'Protocolo, acompanhamento e retirada de documentos em prefeituras (intendencias/municipalidades), cartórios de registro de imóveis, órgãos ambientais e INCRA/Catastro.',
+  },
+  {
+    id: 'srv-104',
+    category: 'eixo1',
+    badge: 'Gestão Imobiliária',
+    title: 'Gestão de Contratos-Padrão, Vistorias e Carteiras Imobiliárias',
+    baseBRL: 780,
+    officialBRL: 90,
+    sla: '2 a 4 dias úteis',
+    scope: 'Preenchimento de minutas administrativas padronizadas, laudos de vistoria, notificações extrajudiciais de cobrança ou entrega de chaves (intermediação executada exclusivamente por corretor credenciado).',
+  },
+
+  // EIXO 2: Legalização Empresarial, Marcas/Patentes & Licitações
+  {
+    id: 'srv-201',
+    category: 'eixo2',
+    badge: 'Paralegal Societário',
+    title: 'Abertura, Alteração, Baixa Administrativa e Alvarás Operacionais',
+    baseBRL: 1150,
+    officialBRL: 410,
+    sla: '4 a 8 dias úteis',
+    scope: 'Coleta de dados, viabilidade de nome/endereço, formulários cadastrais em juntas comerciais/registros públicos e gestão de alvarás sanitários, bombeiros e funcionamento municipal.',
+  },
+  {
+    id: 'srv-202',
+    category: 'eixo2',
+    badge: 'Agente de Marcas e Patentes',
+    title: 'Agente de Registro de Marcas e Patentes (INPI BR/AR • DNPI UY • DINAPI PY)',
+    baseBRL: 1290,
+    officialBRL: 480,
+    sla: '2 a 4 dias úteis (Depósito)',
+    scope: 'Busca de anterioridade, classificação de Nice, depósito administrativo e monitoramento de prazos perante órgãos de propriedade industrial do Mercosul via postulação administrativa direta.',
+  },
+  {
+    id: 'srv-203',
+    category: 'eixo2',
+    badge: 'Licitações & Contratos Adm.',
+    title: 'Gestão de Licitações e Contratos Administrativos (Montagem & Habilitação)',
+    baseBRL: 1850,
+    officialBRL: 150,
+    sla: '3 a 5 dias úteis',
+    scope: 'Leitura de editais, montagem completa de dossiês de habilitação jurídica/fiscal/técnica, cadastro em portais de compras públicas (Compras.gov/ARCE/Compr.ar) e gestão de vigência e reequilíbrio documental.',
+  },
+
+  // EIXO 3: Perícia Técnica e Investigação Documental
+  {
+    id: 'srv-301',
+    category: 'eixo3',
+    badge: 'Perícia Grafotécnica',
+    title: 'Perícia Grafotécnica e Documentoscopia (Judicial ou Assistência Técnica)',
+    baseBRL: 2200,
+    officialBRL: 0,
+    sla: '5 a 10 dias úteis',
+    scope: 'Análise técnica de autenticidade de assinaturas, falsificações, adulterações mecânicas/químicas, cruzamento de traços e emissão de laudo pericial ou parecer técnico.',
+  },
+  {
+    id: 'srv-302',
+    category: 'eixo3',
+    badge: 'Cálculos & Liquidação',
+    title: 'Cálculos Financeiros, Revisionais, Trabalhistas e Previdenciários',
+    baseBRL: 890,
+    officialBRL: 0,
+    sla: '2 a 4 dias úteis',
+    scope: 'Elaboração de planilhas de atualização monetária, liquidação de sentenças, revisão de contratos bancários e cálculos de tempo/renda para instrução de acordos ou processos.',
+  },
+  {
+    id: 'srv-303',
+    category: 'eixo3',
+    badge: 'Investigação Patrimonial OSINT',
+    title: 'Investigação Patrimonial e Rastreamento Societário (OSINT Mercosul)',
+    baseBRL: 1100,
+    officialBRL: 190,
+    sla: '3 a 5 dias úteis',
+    scope: 'Pesquisa lícita em fontes abertas e registros públicos de bens imóveis, participações societárias, vínculos empresariais e endereços para localização de devedores.',
+  },
+
+  // EIXO 4: Resolução Extrajudicial de Conflitos, Preposto & Cobrança
+  {
+    id: 'srv-401',
+    category: 'eixo4',
+    badge: 'Mediação & Arbitragem',
+    title: 'Mediação Privada e Arbitragem Extrajudicial (Conflitos Patrimoniais)',
+    baseBRL: 1450,
+    officialBRL: 120,
+    sla: 'Sessão em até 72h',
+    scope: 'Condução imparcial de sessões de mediação/conciliação ou atuação como árbitro nomeado pelas partes em conflitos patrimoniais disponíveis nos 4 países do Mercosul.',
+  },
+  {
+    id: 'srv-402',
+    category: 'eixo4',
+    badge: 'Preposto Empresarial',
+    title: 'Preposto Presencial ou Telepresencial em Audiências e Atos Administrativos',
+    baseBRL: 490,
+    officialBRL: 0,
+    sla: 'Sob agendamento (24h)',
+    scope: 'Representação fática de empresas em audiências trabalhistas, cíveis, Procon/Defensa del Consumidor e fiscalizações administrativas mediante carta de preposição.',
+  },
+  {
+    id: 'srv-403',
+    category: 'eixo4',
+    badge: 'Cobrança Extrajudicial',
+    title: 'Cobrança Extrajudicial e Recuperação Amigável de Crédito Mercosul',
+    baseBRL: 650,
+    officialBRL: 75,
+    sla: 'Ciclo de 15 dias',
+    scope: 'Negociação amigável de dívidas comerciais, envio de notificações administrativas de cobrança, formalização de termos de parcelamento e gestão de inadimplência.',
+  },
+
+  // EIXO 5: Suporte Administrativo Previdenciário e Consular / Imigração
+  {
+    id: 'srv-501',
+    category: 'eixo5',
+    badge: 'Agente Previdenciário',
+    title: 'Agente Previdenciário — Dossiê Administrativo & Acordo Multilateral Mercosul',
+    baseBRL: 1050,
+    officialBRL: 140,
+    sla: '4 a 7 dias úteis',
+    scope: 'Levantamento de vínculos laborais (CNIS/Historia Laboral BPS/ANSES/IPS), simulações de tempo de contribuição, organização documental e protocolo administrativo (antes de qualquer recurso judicial).',
+  },
+  {
+    id: 'srv-502',
+    category: 'eixo5',
+    badge: 'Agente de Imigração',
+    title: 'Agente de Imigração & Assessoria Documental Consular (Residência Mercosul)',
+    baseBRL: 1320,
+    officialBRL: 390,
+    sla: '3 a 6 dias úteis',
+    scope: 'Agendamentos, conferência de requisitos migratórios, tramitação de Residência Temporária/Permanente Mercosul, emissão de CPF/RUT/CUIT/RUC e Apostila de Haia.',
+  },
+
+  // EIXO 6: Correspondente Jurídico & Legal Operations (B2B)
+  {
+    id: 'srv-601',
+    category: 'eixo6',
+    badge: 'Correspondente Jurídico',
+    title: 'Correspondente Jurídico (Diligências Forenses, Cópias, Protocolos e Cartórios)',
+    baseBRL: 380,
+    officialBRL: 95,
+    sla: '24h a 48h',
+    scope: 'Extração de cópias integrais, retirada de alvarás/ofícios, despacho de memoriais entregues pelo advogado e protocolo físico ou eletrônico com token do patrono responsável.',
+  },
+  {
+    id: 'srv-602',
+    category: 'eixo6',
+    badge: 'Legal Ops & Controladoria',
+    title: 'Legal Operations, Controladoria Jurídica e Pesquisa Jurisprudencial (B2B)',
+    baseBRL: 1400,
+    officialBRL: 0,
+    sla: 'Mensal / Sob demanda',
+    scope: 'Serviço B2B exclusivo para bancas e departamentos jurídicos: pesquisa de precedentes, controle de prazos e publicações, automação de fluxos e indicadores.',
+  },
+];
+
+// ==========================================
+// DADOS INICIAIS DE ORDENS, DRIVE E PLANILHA
+// ==========================================
+const INITIAL_ORDERS = [
+  {
+    id: 'OS-2026-884',
+    title: 'Regularização de Imóvel & Due Diligence Matrícula 44.192 (Rivera / Livramento)',
+    category: 'Gestão Documental & Imobiliária',
+    jurisdiction: 'UY / BR',
+    specialist: 'Ana Paula Mendez (Especialista Registral)',
+    client: 'Construtora Frontera Sul S.A.',
+    status: 'in_progress',
+    progress: 70,
+    totalBRL: 2190,
+    paid: true,
+    updates: [
+      {
+        date: '02/12/2026 09:40',
+        author: 'Ana Paula Mendez (Parceiro)',
+        text: 'Certidões negativas de ônus reais e histórico vintenário obtidos no Registro de Imóveis e Catastro. Diagnóstico documental anexado ao Drive.',
+      },
+      {
+        date: '30/11/2026 16:15',
+        author: 'Equipe Interna Legal Ops',
+        text: 'Dossiê validado dentro da Regra de Ouro (sem emissão de parecer jurídico vinculante). Encaminhado para revisão da planta e memorial descritivo.',
+      },
+    ],
+  },
+  {
+    id: 'OS-2026-889',
+    title: 'Perícia Grafotécnica em Contrato Bancário & Cálculos Revisionais',
+    category: 'Perícia Técnica e Investigação',
+    jurisdiction: 'BR',
+    specialist: 'Dr. Carlos Ferraz (Perito Grafotécnico)',
+    client: 'Banca Advocacia & Associados (B2B)',
+    status: 'review',
+    progress: 90,
+    totalBRL: 3090,
+    paid: true,
+    updates: [
+      {
+        date: '01/12/2026 18:10',
+        author: 'Dr. Carlos Ferraz (Parceiro)',
+        text: 'Exame comparativo de convergência morfológica concluído. Divergência de ataque e remate identificada na assinatura questionada. Planilha de liquidação incluída.',
+      },
+    ],
+  },
+  {
+    id: 'OS-2026-892',
+    title: 'Residência Mercosul + RUT/CPF + Apostilamento de Haia (Executivo Transferido)',
+    category: 'Agente de Imigração & Consular',
+    jurisdiction: 'UY',
+    specialist: 'Mariana Benítez (Agente de Imigração)',
+    client: 'Logística Platina Ltda.',
+    status: 'in_progress',
+    progress: 45,
+    totalBRL: 1710,
+    paid: false,
+    updates: [
+      {
+        date: '02/12/2026 10:05',
+        author: 'Mariana Benítez (Parceiro)',
+        text: 'Agendamento confirmado na Dirección Nacional de Migración e certidões brasileiras apostiladas conferidas.',
+      },
+    ],
+  },
+];
+
+const INITIAL_FILES = [
+  { id: 'DOC-01', orderId: 'OS-2026-884', name: 'Diagnostico_Documental_Matricula_44192.pdf', type: 'PDF', size: '2.4 MB', uploader: 'Ana Paula Mendez', date: '02/12/2026' },
+  { id: 'DOC-02', orderId: 'OS-2026-884', name: 'Memorial_Descritivo_e_Planta_Georreferenciada.pdf', type: 'PDF', size: '5.1 MB', uploader: 'Equipe Técnica', date: '01/12/2026' },
+  { id: 'DOC-03', orderId: 'OS-2026-889', name: 'Laudo_Pericial_Grafotecnico_Preliminar.docx', type: 'DOCX', size: '3.8 MB', uploader: 'Dr. Carlos Ferraz', date: '01/12/2026' },
+  { id: 'DOC-04', orderId: 'OS-2026-889', name: 'Planilha_Liquidacao_Revisao_Bancaria_2026.xlsx', type: 'XLSX', size: '640 KB', uploader: 'Dr. Carlos Ferraz', date: '01/12/2026' },
+];
+
+const INITIAL_SHEET_ROWS = [
+  { id: 1, orderId: 'OS-2026-884', item: 'Certidão Vintenária & Ônus Reais (Registro Imóveis)', category: 'Emolumento Cartorial', amountBRL: 240.00, status: 'Pago' },
+  { id: 2, orderId: 'OS-2026-884', item: 'Taxa Cadastral Municipal / Planta', category: 'Taxa Pública', amountBRL: 300.00, status: 'Pago' },
+  { id: 3, orderId: 'OS-2026-889', item: 'Honorários Perícia Grafotécnica (Assistência Técnica)', category: 'Honorário Pericial', amountBRL: 2200.00, status: 'Em Custódia' },
+  { id: 4, orderId: 'OS-2026-892', item: 'Apostila de Haia (3 Certidões Civis) + Taxa Migratória', category: 'Taxa Consular', amountBRL: 390.00, status: 'Pendente' },
+];
+
+// ==========================================
+// MATRIZ REGULATÓRIA MERCOSUL
+// ==========================================
+const MERCOSUR_COMPLIANCE_MATRIX = [
+  {
+    country: 'Brasil (BR)',
+    treaties: 'Protocolo de Las Leñas • Apostila de Haia (Dec. 8.660/16) • Acordo de Arbitragem do Mercosul (Dec. 4.719/03) • Acordo Multilateral de Seguridade Social',
+    allowed: [
+      'Agente de Marcas/Patentes (INPI admite postulação direta ou procurador comum - Lei 9.279/96)',
+      'Perito Grafotécnico, Calculista e Investigador OSINT (CPC art. 156)',
+      'Árbitro extrajudicial (Lei 9.307/96 — qualquer pessoa capaz de confiança das partes)',
+      'Preposto empresarial (CLT art. 843 §1º), Despachante documental, Agente Previdenciário administrativo e Agente de Imigração',
+    ],
+    prohibited: [
+      'Postulação judicial ou assinatura de peças privativas de advogado (Estatuto da OAB - Lei 8.906/94)',
+      'Lavratura de escrituras, atas notariais ou reconhecimento de firma (Lei 8.935/94)',
+      'Intermediação de compra/venda imobiliária sem inscrição no CRECI (Lei 6.530/78)',
+    ],
+  },
+  {
+    country: 'Uruguai (UY)',
+    treaties: 'Acuerdo de Residencia Mercosur (Ley 19.254) • Apostilla de La Haya (Ley 18.836) • Arbitraje Comercial Internacional (Ley 19.636)',
+    allowed: [
+      'Gestão documental perante DGR, Catastro, BPS (Historia Laboral), DNPI e Dirección Nacional de Migración',
+      'Árbitro privado em conflitos patrimoniais disponíveis (CGP)',
+      'Perícia documentoscópica e cálculos financeiros como perito ou consultor técnico',
+    ],
+    prohibited: [
+      'Certificación de firmas, protocolización y escrituras públicas (exclusivas de Escribano Público)',
+      'Patrocinio letrado en juicios contenciosos (exclusivo de Abogado)',
+    ],
+  },
+  {
+    country: 'Argentina (AR)',
+    treaties: 'Ley 25.871 (Residencia Mercosur) • Ley 27.449 (Arbitraje Comercial) • Acuerdo de Seguridad Social del Mercosur',
+    allowed: [
+      'Gestoría administrativa ante IGJ, Registros Automotores, INPI Argentina, ANSES y Migraciones (RADEX)',
+      'Perito calígrafo/documentólogo matriculado e investigador patrimonial em fontes abertas',
+      'Arbitraje privado y mediación extrajudicial en materias disponibles',
+    ],
+    prohibited: [
+      'Firma de escritos judiciales o dictámenes jurídicos vinculantes (Ley 23.187)',
+      'Actos notariales con fe pública (privativos de Escribano de Registro)',
+    ],
+  },
+  {
+    country: 'Paraguai (PY)',
+    treaties: 'Ley 6.984/22 (Migraciones) • Ley 1.879/02 (Arbitraje y Mediación) • Protocolo de Ouro Preto',
+    allowed: [
+      'Trámites ante DINAPI (marcas y patentes), SUACE, IPS, Migraciones y Catastro Nacional',
+      'Árbitro y mediador extrajudicial en conflictos patrimoniales disponibles',
+      'Pericia grafotécnica, liquidación financiera y gestión de licitaciones (DNCP)',
+    ],
+    prohibited: [
+      'Ejercicio de la abogacía y representación judicial sin matrícula CSJ',
+      'Autorización de escrituras públicas y certificaciones notariales (Código de Organización Judicial)',
+    ],
+  },
+];
+
+// ==========================================
+// COMPONENTE PRINCIPAL
+// ==========================================
+export default function App() {
+  const [lang, setLang] = useState('pt');
+  const [activeTab, setActiveTab] = useState('hire');
+  const [role, setRole] = useState('client'); // 'client' | 'partner' | 'team'
+  const t = I18N[lang];
+
+  // Estados da Calculadora & Contratação
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedServiceId, setSelectedServiceId] = useState('srv-101');
+  const [selectedJurisdiction, setSelectedJurisdiction] = useState('BR');
+  const [currency, setCurrency] = useState('BRL');
+  const [isUrgent, setIsUrgent] = useState(false);
+  const [includeOfficialFees, setIncludeOfficialFees] = useState(true);
+  const [clientNameInput, setClientNameInput] = useState('');
+  const [toastMessage, setToastMessage] = useState('');
+
+  // Estados Operacionais (Ordens, Drive, Planilha)
+  const [orders, setOrders] = useState(INITIAL_ORDERS);
+  const [selectedOrderId, setSelectedOrderId] = useState(INITIAL_ORDERS[0].id);
+  const [newUpdateText, setNewUpdateText] = useState('');
+  const [files, setFiles] = useState(INITIAL_FILES);
+  const [sheetRows, setSheetRows] = useState(INITIAL_SHEET_ROWS);
+  const [newRowItem, setNewRowItem] = useState('');
+  const [newRowCategory, setNewRowCategory] = useState('Emolumento Cartorial');
+  const [newRowAmount, setNewRowAmount] = useState('');
+
+  // Estados de Cadastro & LGPD
+  const [profile, setProfile] = useState({
+    userType: 'partner',
+    fullName: 'Rafael Monteiro da Silva',
+    documentId: 'CPF 045.882.190-11 / Matrícula Perito & Agente',
+    primaryEmail: 'rafael.monteiro@mercosurlex.com',
+    backupEmail: 'contingencia.monteiro@proton.me',
+    backupFrequency: 'realtime',
+    specialties: [
+      'Agente Previdenciário',
+      'Correspondente Jurídico',
+      'Preposto',
+      'Perícia Grafotécnica e Documentoscopia',
+      'Gestão de Licitações e Contratos Administrativos',
+      'Agente de Registro de Marcas e Patentes',
+      'Regularização de Imóveis',
+      'Agente de Imigração',
+    ],
+    lgpdStorage: true,
+    lgpdCrossBorder: true,
+    lgpdBackupMirror: true,
+    goldenRuleAccepted: true,
+  });
+
+  const triggerToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(''), 4200);
+  };
+
+  // Cálculos de Cotação
+  const filteredServices =
+    selectedCategory === 'all'
+      ? SERVICES_CATALOG
+      : SERVICES_CATALOG.filter((s) => s.category === selectedCategory);
+
+  const currentService =
+    SERVICES_CATALOG.find((s) => s.id === selectedServiceId) || filteredServices[0];
+
+  const jurisdictionObj =
+    JURISDICTIONS.find((j) => j.code === selectedJurisdiction) || JURISDICTIONS[0];
+
+  const currObj = CURRENCIES[currency];
+
+  const rawBaseBRL =
+    currentService.baseBRL * jurisdictionObj.multiplier * (isUrgent ? 1.25 : 1.0);
+  const rawOfficialBRL = includeOfficialFees
+    ? currentService.officialBRL * jurisdictionObj.multiplier
+    : 0;
+  const rawPlatformBRL = rawBaseBRL * 0.08;
+  const rawTotalBRL = rawBaseBRL + rawOfficialBRL + rawPlatformBRL;
+
+  const formatMoney = (valBRL) => {
+    const converted = valBRL * currObj.rate;
+    return `${currObj.symbol} ${converted.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  };
+
+  // Ações
+  const handleCreateOrder = () => {
+    const newId = `OS-2026-${Math.floor(900 + Math.random() * 99)}`;
+    const newOrder = {
+      id: newId,
+      title: `${currentService.title} (${selectedJurisdiction})`,
+      category: currentService.badge,
+      jurisdiction: selectedJurisdiction,
+      specialist: 'Especialista Credenciado MercosurLex',
+      client: clientNameInput.trim() || 'Cliente Corporativo Mercosul',
+      status: 'in_progress',
+      progress: 15,
+      totalBRL: Math.round(rawTotalBRL),
+      paid: false,
+      updates: [
+        {
+          date: '02/12/2026 10:38',
+          author: 'Sistema MercosurLex',
+          text: `Dossiê aberto. Escopo validado dentro da Regra de Ouro Mercosul (${currentService.badge}). Cópia enviada ao e-mail de backup.`,
+        },
+      ],
+    };
+    setOrders([newOrder, ...orders]);
+    setSelectedOrderId(newId);
+    setActiveTab('workflow');
+    triggerToast(`Dossiê ${newId} criado com sucesso e sincronizado com o Drive!`);
+  };
+
+  const handleAddUpdate = (e) => {
+    e.preventDefault();
+    if (!newUpdateText.trim()) return;
+    const authorLabel =
+      role === 'partner'
+        ? `${profile.fullName} (Parceiro)`
+        : role === 'team'
+        ? 'Equipe Interna Legal Ops'
+        : 'Cliente';
+
+    setOrders(
+      orders.map((ord) =>
+        ord.id === selectedOrderId
+          ? {
+              ...ord,
+              progress: Math.min(100, ord.progress + 15),
+              updates: [
+                {
+                  date: '02/12/2026 10:38',
+                  author: authorLabel,
+                  text: newUpdateText,
+                },
+                ...ord.updates,
+              ],
+            }
+          : ord
+      )
+    );
+    setNewUpdateText('');
+    triggerToast('Atualização registrada e replicada para o e-mail de backup.');
+  };
+
+  const handleSimulateUpload = () => {
+    const mockNames = [
+      'Certidao_Negativa_Unificada_Mercosul.pdf',
+      'Laudo_Documentoscopico_Assinatura_Digital.pdf',
+      'Protocolo_INPI_DNPI_Registro_Marca.pdf',
+      'Planilha_Calculo_Atualizacao_Monetaria.xlsx',
+    ];
+    const picked = mockNames[files.length % mockNames.length];
+    const newDoc = {
+      id: `DOC-0${files.length + 1}`,
+      orderId: selectedOrderId,
+      name: picked,
+      type: picked.endsWith('.xlsx') ? 'XLSX' : 'PDF',
+      size: '1.7 MB',
+      uploader: role === 'partner' ? profile.fullName : 'Equipe Interna',
+      date: '02/12/2026',
+    };
+    setFiles([newDoc, ...files]);
+    triggerToast(`Arquivo "${picked}" criptografado e anexado ao dossiê ${selectedOrderId}.`);
+  };
+
+  const handleAddSheetRow = (e) => {
+    e.preventDefault();
+    if (!newRowItem.trim() || !newRowAmount) return;
+    setSheetRows([
+      ...sheetRows,
+      {
+        id: Date.now(),
+        orderId: selectedOrderId,
+        item: newRowItem,
+        category: newRowCategory,
+        amountBRL: parseFloat(newRowAmount),
+        status: 'Em Conferência',
+      },
+    ]);
+    setNewRowItem('');
+    setNewRowAmount('');
+    triggerToast('Lançamento adicionado à planilha colaborativa.');
+  };
+
+  const handleTogglePayment = (orderId) => {
+    setOrders(
+      orders.map((o) => (o.id === orderId ? { ...o, paid: true } : o))
+    );
+    triggerToast(`Pagamento da ordem ${orderId} confirmado! Recibo enviado ao e-mail principal e de backup.`);
+  };
+
+  const toggleSpecialty = (spec) => {
+    setProfile((prev) => ({
+      ...prev,
+      specialties: prev.specialties.includes(spec)
+        ? prev.specialties.filter((s) => s !== spec)
+        : [...prev.specialties, spec],
+    }));
+  };
+
+  const activeOrder = orders.find((o) => o.id === selectedOrderId) || orders[0];
+  const totalContractedBRL = orders.reduce((acc, o) => acc + o.totalBRL, 0);
+  const totalPaidBRL = orders.filter((o) => o.paid).reduce((acc, o) => acc + o.totalBRL, 0);
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
+      {/* NOTIFICAÇÃO FLUTUANTE */}
+      {toastMessage && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-3 bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-2xl border border-emerald-500/40">
+          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+          <span className="text-sm font-medium">{toastMessage}</span>
+        </div>
+      )}
+
+      {/* CABEÇALHO SUPERIOR */}
+      <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-emerald-500/15 border border-emerald-400/30 rounded-xl">
+              <Scale className="w-7 h-7 text-emerald-400" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl font-bold tracking-tight">{t.brand}</h1>
+                <span className="text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-400/30">
+                  BR • UY • AR • PY
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-0.5">{t.subtitle}</p>
+            </div>
+          </div>
+
+          {/* CONTROLES DE IDIOMA E PERFIL DE ACESSO */}
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Seletor de Perfil */}
+            <div className="flex items-center bg-slate-800 p-1 rounded-lg border border-slate-700">
+              <span className="text-[11px] text-slate-400 px-2 hidden sm:inline">
+                {t.roleSwitcher}
+              </span>
+              {['client', 'partner', 'team'].map((r) => (
+                <button
+                  key={r}
+                  onClick={() => setRole(r)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
+                    role === r
+                      ? 'bg-emerald-500 text-slate-950 font-semibold'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {t.roles[r]}
+                </button>
+              ))}
+            </div>
+
+            {/* Seletor Trilíngue PT/BR • ES • EN */}
+            <div className="flex items-center bg-slate-800 p-1 rounded-lg border border-slate-700">
+              <Globe className="w-3.5 h-3.5 text-slate-400 ml-2 mr-1" />
+              {[
+                { code: 'pt', label: 'PT-BR' },
+                { code: 'es', label: 'ES' },
+                { code: 'en', label: 'EN' },
+              ].map((l) => (
+                <button
+                  key={l.code}
+                  onClick={() => setLang(l.code)}
+                  className={`px-2 py-1 rounded text-xs font-semibold transition ${
+                    lang === l.code
+                      ? 'bg-white text-slate-900'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* BARRA DE NAVEGAÇÃO PRINCIPAL */}
+        <nav className="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto gap-1 border-t border-slate-800/80">
+          {[
+            { id: 'hire', icon: Calculator, label: t.nav.hire },
+            { id: 'workflow', icon: ClipboardList, label: t.nav.workflow },
+            { id: 'drive', icon: FolderOpen, label: t.nav.drive },
+            { id: 'finance', icon: CreditCard, label: t.nav.finance },
+            { id: 'register', icon: UserPlus, label: t.nav.register },
+            { id: 'compliance', icon: ShieldCheck, label: t.nav.compliance },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap transition ${
+                  active
+                    ? 'border-emerald-400 text-emerald-300 bg-slate-800/40'
+                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      {/* BANNER PERMANENTE DA REGRA DE OURO MERCOSUL */}
+      <div className="bg-amber-50 border-b border-amber-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-900">
+                {t.goldenRuleTitle}
+              </span>
+              <p className="text-xs text-amber-800 mt-0.5">
+                {t.goldenRuleItems[0]} • {t.goldenRuleItems[1]} • {t.goldenRuleItems[2]}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setActiveTab('compliance')}
+            className="text-xs font-semibold text-amber-900 underline hover:text-amber-700 shrink-0"
+          >
+            Ver Matriz Legal 4 Países →
+          </button>
+        </div>
+      </div>
+
+      {/* CONTEÚDO PRINCIPAL */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        {/* ============================================================
+            ABA 1: CONTRATAÇÃO & CALCULADORA DE CUSTAS MERCOSUL
+        ============================================================ */}
+        {activeTab === 'hire' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">{t.hire.title}</h2>
+              <p className="text-sm text-slate-600 mt-1">{t.hire.desc}</p>
+            </div>
+
+            {/* FILTRO DOS 6 EIXOS DE ATUAÇÃO */}
+            <div className="flex flex-wrap gap-2">
+              {SERVICE_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  onClick={() => {
+                    setSelectedCategory(cat.id);
+                    const first =
+                      cat.id === 'all'
+                        ? SERVICES_CATALOG[0]
+                        : SERVICES_CATALOG.find((s) => s.category === cat.id);
+                    if (first) setSelectedServiceId(first.id);
+                  }}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition border ${
+                    selectedCategory === cat.id
+                      ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                  }`}
+                >
+                  {cat.id === 'all' ? t.hire.allCategories : cat.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* LISTA DE SERVIÇOS ESPECIALIZADOS */}
+              <div className="lg:col-span-7 space-y-3">
+                {filteredServices.map((srv) => {
+                  const isSelected = srv.id === currentService.id;
+                  return (
+                    <div
+                      key={srv.id}
+                      onClick={() => setSelectedServiceId(srv.id)}
+                      className={`p-4 rounded-xl border transition cursor-pointer ${
+                        isSelected
+                          ? 'bg-white border-emerald-500 ring-2 ring-emerald-500/20 shadow-md'
+                          : 'bg-white border-slate-200 hover:border-slate-300'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                              {srv.badge}
+                            </span>
+                            <span className="text-xs text-slate-500">SLA: {srv.sla}</span>
+                          </div>
+                          <h3 className="text-base font-bold text-slate-900 mt-1.5">
+                            {srv.title}
+                          </h3>
+                          <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                            {srv.scope}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <span className="text-xs text-slate-400 block">A partir de</span>
+                          <span className="text-sm font-bold text-emerald-700">
+                            {formatMoney(srv.baseBRL)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* PAINEL CALCULADORA DE CUSTAS E CONTRATAÇÃO */}
+              <div className="lg:col-span-5">
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sticky top-28 space-y-5">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div>
+                      <span className="text-xs font-bold uppercase text-emerald-600">
+                        Cotação Instantânea Mercosul
+                      </span>
+                      <h3 className="text-lg font-bold text-slate-900 mt-0.5">
+                        {currentService.badge}
+                      </h3>
+                    </div>
+                    <Calculator className="w-6 h-6 text-slate-400" />
+                  </div>
+
+                  {/* Jurisdição e Moeda */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        {t.hire.jurisdiction}
+                      </label>
+                      <select
+                        value={selectedJurisdiction}
+                        onChange={(e) => setSelectedJurisdiction(e.target.value)}
+                        className="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 font-medium"
+                      >
+                        {JURISDICTIONS.map((j) => (
+                          <option key={j.code} value={j.code}>
+                            {j.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        {t.hire.currency}
+                      </label>
+                      <select
+                        value={currency}
+                        onChange={(e) => setCurrency(e.target.value)}
+                        className="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 font-medium"
+                      >
+                        {Object.entries(CURRENCIES).map(([code, info]) => (
+                          <option key={code} value={code}>
+                            {code} — {info.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Opções Adicionais */}
+                  <div className="space-y-2.5 pt-1">
+                    <label className="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={includeOfficialFees}
+                        onChange={(e) => setIncludeOfficialFees(e.target.checked)}
+                        className="rounded text-emerald-600"
+                      />
+                      {t.hire.includeOfficialFees}
+                    </label>
+
+                    <label className="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isUrgent}
+                        onChange={(e) => setIsUrgent(e.target.checked)}
+                        className="rounded text-emerald-600"
+                      />
+                      {t.hire.urgency}
+                    </label>
+                  </div>
+
+                  {/* Nome do Contratante / Escritório */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Cliente / Banca Contratante (Opcional)
+                    </label>
+                    <input
+                      type="text"
+                      value={clientNameInput}
+                      onChange={(e) => setClientNameInput(e.target.value)}
+                      placeholder="Ex.: Grupo Logístico Sul S.A. ou Escritório B2B"
+                      className="w-full text-xs border border-slate-300 rounded-lg px-3 py-2"
+                    />
+                  </div>
+
+                  {/* Composição de Valores */}
+                  <div className="bg-slate-50 rounded-xl p-4 space-y-2 border border-slate-200/80 text-xs">
+                    <div className="flex justify-between text-slate-600">
+                      <span>{t.hire.baseFee}</span>
+                      <span className="font-semibold text-slate-900">
+                        {formatMoney(rawBaseBRL)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>{t.hire.officialFee}</span>
+                      <span className="font-semibold text-slate-900">
+                        {formatMoney(rawOfficialBRL)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>{t.hire.platformFee}</span>
+                      <span className="font-semibold text-slate-900">
+                        {formatMoney(rawPlatformBRL)}
+                      </span>
+                    </div>
+                    <div className="border-t border-slate-200 pt-2.5 flex justify-between items-center">
+                      <span className="font-bold text-slate-900 text-sm">
+                        {t.hire.total}
+                      </span>
+                      <span className="text-lg font-extrabold text-emerald-700">
+                        {formatMoney(rawTotalBRL)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Escopo Legal */}
+                  <div className="bg-emerald-50/70 border border-emerald-200 rounded-lg p-3 text-[11px] text-emerald-900">
+                    <strong className="block mb-0.5">{t.hire.scopeNotice}</strong>
+                    {currentService.scope}
+                  </div>
+
+                  <button
+                    onClick={handleCreateOrder}
+                    className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    {t.hire.contractBtn}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================
+            ABA 2: ACOMPANHAMENTO DE TRABALHOS (PARCEIROS, EQUIPE, CLIENTES)
+        ============================================================ */}
+        {activeTab === 'workflow' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900">{t.workflow.title}</h2>
+                <p className="text-sm text-slate-600 mt-1">{t.workflow.desc}</p>
+              </div>
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">
+                <Eye className="w-4 h-4 text-emerald-400" />
+                Perfil Ativo: {t.roles[role]}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* LISTA DE ORDENS DE SERVIÇO */}
+              <div className="lg:col-span-4 space-y-3">
+                {orders.map((ord) => (
+                  <div
+                    key={ord.id}
+                    onClick={() => setSelectedOrderId(ord.id)}
+                    className={`p-4 rounded-xl border cursor-pointer transition ${
+                      ord.id === activeOrder.id
+                        ? 'bg-white border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm'
+                        : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono font-bold text-slate-700">{ord.id}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                        {ord.progress}%
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-bold text-slate-900 mt-1.5">{ord.title}</h3>
+                    <p className="text-xs text-slate-500 mt-1">{ord.specialist}</p>
+                    <div className="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+                      <div
+                        className="bg-emerald-500 h-full transition-all"
+                        style={{ width: `${ord.progress}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* DETALHES E TIMELINE COLABORATIVA */}
+              <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                  <div>
+                    <span className="text-xs font-bold uppercase text-emerald-600">
+                      {activeOrder.category} • Jurisdição {activeOrder.jurisdiction}
+                    </span>
+                    <h3 className="text-lg font-bold text-slate-900 mt-0.5">
+                      {activeOrder.title}
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Contratante: <strong>{activeOrder.client}</strong> • Especialista:{' '}
+                      <strong>{activeOrder.specialist}</strong>
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setActiveTab('drive')}
+                    className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-semibold flex items-center gap-2 shrink-0"
+                  >
+                    <FolderOpen className="w-4 h-4 text-emerald-600" />
+                    Abrir Arquivos do Dossiê
+                  </button>
+                </div>
+
+                {/* FORMULÁRIO PARA PARCEIROS E EQUIPE ADICIONAREM ANDAMENTO */}
+                {(role === 'partner' || role === 'team') && (
+                  <form
+                    onSubmit={handleAddUpdate}
+                    className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3"
+                  >
+                    <label className="block text-xs font-bold text-slate-800">
+                      {t.workflow.newUpdate} ({t.roles[role]})
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={newUpdateText}
+                      onChange={(e) => setNewUpdateText(e.target.value)}
+                      placeholder={t.workflow.placeholder}
+                      className="w-full text-xs border border-slate-300 rounded-lg p-2.5 bg-white"
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={handleSimulateUpload}
+                        className="text-xs font-semibold text-slate-700 hover:text-slate-900 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        Anexar Arquivo ao Dossiê
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg"
+                      >
+                        {t.workflow.publish}
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* HISTÓRICO DE ETAPAS */}
+                <div className="space-y-4">
+                  {activeOrder.updates.map((upd, idx) => (
+                    <div
+                      key={idx}
+                      className="border-l-2 border-emerald-500 pl-4 py-1 space-y-1"
+                    >
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="font-bold text-slate-900">{upd.author}</span>
+                        <span className="text-slate-400">• {upd.date}</span>
+                      </div>
+                      <p className="text-xs text-slate-700 leading-relaxed">{upd.text}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================
+            ABA 3: DRIVE DE DOCUMENTOS & PLANILHA COLABORATIVA
+        ============================================================ */}
+        {activeTab === 'drive' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900">{t.drive.title}</h2>
+                <p className="text-sm text-slate-600 mt-1">{t.drive.desc}</p>
+              </div>
+              <button
+                onClick={handleSimulateUpload}
+                className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm self-start"
+              >
+                <Upload className="w-4 h-4" />
+                {t.drive.uploadFile}
+              </button>
+            </div>
+
+            {/* REPOSITÓRIO DE ARQUIVOS */}
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <FolderOpen className="w-4 h-4 text-emerald-600" />
+                  Arquivos e Entregáveis Criptografados (Dossiê {selectedOrderId})
+                </h3>
+                <span className="text-xs text-slate-500">
+                  Espelhamento automático no e-mail de backup ativo
+                </span>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {files.map((f) => (
+                  <div
+                    key={f.id}
+                    className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="px-2 py-1 rounded text-[10px] font-bold bg-slate-900 text-white">
+                        {f.type}
+                      </span>
+                      <div>
+                        <p className="text-xs font-bold text-slate-900">{f.name}</p>
+                        <p className="text-[11px] text-slate-500">
+                          Ordem: {f.orderId} • Enviado por {f.uploader} em {f.date} ({f.size})
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => triggerToast(`Download iniciado: ${f.name}`)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5 self-start sm:self-auto"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Baixar
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* PLANILHA COLABORATIVA DE CUSTAS, EMOLUMENTOS E CÁLCULOS */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                  {t.drive.spreadsheetTitle}
+                </h3>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 border-y border-slate-200 text-slate-600">
+                      <th className="py-2.5 px-3 font-semibold">Ordem</th>
+                      <th className="py-2.5 px-3 font-semibold">Descrição do Ato / Taxa / Cálculo</th>
+                      <th className="py-2.5 px-3 font-semibold">Natureza</th>
+                      <th className="py-2.5 px-3 font-semibold">Valor ({currency})</th>
+                      <th className="py-2.5 px-3 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {sheetRows.map((row) => (
+                      <tr key={row.id}>
+                        <td className="py-2.5 px-3 font-mono font-semibold text-slate-700">
+                          {row.orderId}
+                        </td>
+                        <td className="py-2.5 px-3 text-slate-900">{row.item}</td>
+                        <td className="py-2.5 px-3 text-slate-600">{row.category}</td>
+                        <td className="py-2.5 px-3 font-bold text-slate-900">
+                          {formatMoney(row.amountBRL)}
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            {row.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* ADICIONAR LINHA NA PLANILHA */}
+              <form
+                onSubmit={handleAddSheetRow}
+                className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2"
+              >
+                <input
+                  type="text"
+                  value={newRowItem}
+                  onChange={(e) => setNewRowItem(e.target.value)}
+                  placeholder="Descrição da despesa, emolumento ou cálculo..."
+                  className="sm:col-span-5 text-xs border border-slate-300 rounded-lg px-3 py-2"
+                />
+                <select
+                  value={newRowCategory}
+                  onChange={(e) => setNewRowCategory(e.target.value)}
+                  className="sm:col-span-3 text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white"
+                >
+                  <option>Emolumento Cartorial</option>
+                  <option>Taxa Consular / Apostila</option>
+                  <option>Honorário Pericial / Técnico</option>
+                  <option>Diligência / Preposto</option>
+                </select>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={newRowAmount}
+                  onChange={(e) => setNewRowAmount(e.target.value)}
+                  placeholder="Valor (BRL)"
+                  className="sm:col-span-2 text-xs border border-slate-300 rounded-lg px-3 py-2"
+                />
+                <button
+                  type="submit"
+                  className="sm:col-span-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg py-2 px-3"
+                >
+                  {t.drive.addRow}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================
+            ABA 4: CONTROLE FINANCEIRO & REPASSE MERCOSUL
+        ============================================================ */}
+        {activeTab === 'finance' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">{t.finance.title}</h2>
+              <p className="text-sm text-slate-600 mt-1">{t.finance.desc}</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                <span className="text-xs font-semibold text-slate-500">
+                  {t.finance.totalContracted}
+                </span>
+                <p className="text-2xl font-extrabold text-slate-900 mt-1">
+                  {formatMoney(totalContractedBRL)}
+                </p>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                <span className="text-xs font-semibold text-slate-500">
+                  {t.finance.paidAmount}
+                </span>
+                <p className="text-2xl font-extrabold text-emerald-600 mt-1">
+                  {formatMoney(totalPaidBRL)}
+                </p>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                <span className="text-xs font-semibold text-slate-500">
+                  {t.finance.partnerSplit}
+                </span>
+                <p className="text-2xl font-extrabold text-indigo-600 mt-1">
+                  {formatMoney(totalPaidBRL * 0.8)}
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+              {orders.map((ord) => (
+                <div
+                  key={ord.id}
+                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-slate-700">
+                        {ord.id}
+                      </span>
+                      <span
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                          ord.paid
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {ord.paid ? 'Liquidado / Em Custódia' : 'Aguardando Pagamento'}
+                      </span>
+                    </div>
+                    <h4 className="text-sm font-bold text-slate-900 mt-1">{ord.title}</h4>
+                    <p className="text-xs text-slate-500">
+                      Cliente: {ord.client} • Repasse líquido especialista:{' '}
+                      <strong>{formatMoney(ord.totalBRL * 0.8)}</strong>
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <span className="text-base font-extrabold text-slate-900">
+                      {formatMoney(ord.totalBRL)}
+                    </span>
+                    {!ord.paid && (
+                      <button
+                        onClick={() => handleTogglePayment(ord.id)}
+                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg"
+                      >
+                        {t.finance.payNow}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================
+            ABA 5: CADASTRO DE ESPECIALISTAS, E-MAIL BACKUP & LGPD
+        ============================================================ */}
+        {activeTab === 'register' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">{t.register.title}</h2>
+              <p className="text-sm text-slate-600 mt-1">{t.register.desc}</p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* DADOS PROFISSIONAIS E ESPECIALIDADES CREDENCIADAS */}
+              <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+                <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">
+                  Identificação & Especialidades Habilitadas no Portal
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      Nome Completo / Razão Social
+                    </label>
+                    <input
+                      type="text"
+                      value={profile.fullName}
+                      onChange={(e) =>
+                        setProfile({ ...profile, fullName: e.target.value })
+                      }
+                      className="w-full border border-slate-300 rounded-lg px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      Documento / Registro (CPF, RUT, CUIT, RUC, CRECI, Perito)
+                    </label>
+                    <input
+                      type="text"
+                      value={profile.documentId}
+                      onChange={(e) =>
+                        setProfile({ ...profile, documentId: e.target.value })
+                      }
+                      className="w-full border border-slate-300 rounded-lg px-3 py-2"
+                    />
+                  </div>
+                </div>
+
+                {/* SELEÇÃO DAS ESPECIALIDADES SOLICITADAS */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-2">
+                    Especialidades Ativas no Cadastro (Clique para habilitar/desabilitar):
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {[
+                      'Agente Previdenciário',
+                      'Correspondente Jurídico',
+                      'Preposto',
+                      'Perícia Grafotécnica e Documentoscopia',
+                      'Gestão de Licitações e Contratos Administrativos',
+                      'Agente de Registro de Marcas e Patentes',
+                      'Regularização de Imóveis',
+                      'Agente de Imigração',
+                      'Mediador e Árbitro Extrajudicial',
+                      'Corretor de Imóveis (CRECI / Habilitado)',
+                      'Gestor Documental e Apoio Administrativo',
+                      'Legal Ops & Controladoria B2B',
+                    ].map((spec) => {
+                      const active = profile.specialties.includes(spec);
+                      return (
+                        <button
+                          type="button"
+                          key={spec}
+                          onClick={() => toggleSpecialty(spec)}
+                          className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-left text-xs font-medium transition ${
+                            active
+                              ? 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold'
+                              : 'bg-slate-50 border-slate-200 text-slate-600'
+                          }`}
+                        >
+                          <CheckCircle2
+                            className={`w-4 h-4 shrink-0 ${
+                              active ? 'text-emerald-600' : 'text-slate-300'
+                            }`}
+                          />
+                          <span>{spec}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* E-MAIL DE BACKUP E CONSENTIMENTOS LGPD */}
+              <div className="lg:col-span-5 space-y-6">
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Mail className="w-5 h-5 text-emerald-600" />
+                    <h3 className="text-sm font-bold text-slate-900">
+                      {t.register.backupTitle}
+                    </h3>
+                  </div>
+                  <p className="text-xs text-slate-600">{t.register.backupDesc}</p>
+
+                  <div className="space-y-3 text-xs">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">
+                        E-mail Principal de Login
+                      </label>
+                      <input
+                        type="email"
+                        value={profile.primaryEmail}
+                        onChange={(e) =>
+                          setProfile({ ...profile, primaryEmail: e.target.value })
+                        }
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">
+                        E-mail Secundário de Backup (Contingência)
+                      </label>
+                      <input
+                        type="email"
+                        value={profile.backupEmail}
+                        onChange={(e) =>
+                          setProfile({ ...profile, backupEmail: e.target.value })
+                        }
+                        className="w-full border border-emerald-400 bg-emerald-50/40 rounded-lg px-3 py-2 font-medium"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">
+                        Frequência de Espelhamento
+                      </label>
+                      <select
+                        value={profile.backupFrequency}
+                        onChange={(e) =>
+                          setProfile({ ...profile, backupFrequency: e.target.value })
+                        }
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white"
+                      >
+                        <option value="realtime">Tempo Real (A cada protocolo/arquivo)</option>
+                        <option value="daily">Resumo Criptografado Diário (18h)</option>
+                        <option value="weekly">Backup Semanal Consolidado</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* GOVERNANÇA LGPD & MERCOSUL */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Lock className="w-5 h-5 text-slate-800" />
+                    <h3 className="text-xs font-bold text-slate-900">
+                      {t.register.lgpdTitle}
+                    </h3>
+                  </div>
+
+                  <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={profile.lgpdStorage}
+                      onChange={(e) =>
+                        setProfile({ ...profile, lgpdStorage: e.target.checked })
+                      }
+                      className="mt-0.5 rounded text-emerald-600"
+                    />
+                    <span>
+                      Autorizo o tratamento de dados cadastrais e documentais estritamente
+                      para execução dos dossiês contratados (Art. 7º, V da LGPD).
+                    </span>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={profile.lgpdCrossBorder}
+                      onChange={(e) =>
+                        setProfile({ ...profile, lgpdCrossBorder: e.target.checked })
+                      }
+                      className="mt-0.5 rounded text-emerald-600"
+                    />
+                    <span>
+                      Consinto com a transferência internacional segura entre jurisdições
+                      do Mercosul com nível adequado de proteção (BR, UY, AR, PY).
+                    </span>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={profile.goldenRuleAccepted}
+                      onChange={(e) =>
+                        setProfile({
+                          ...profile,
+                          goldenRuleAccepted: e.target.checked,
+                        })
+                      }
+                      className="mt-0.5 rounded text-emerald-600"
+                    />
+                    <span className="font-semibold text-slate-900">
+                      Declaro ciência e adesão integral à Regra de Ouro Mercosul (não
+                      praticar atos privativos de advogado ou tabelião/escribano sem
+                      habilitação).
+                    </span>
+                  </label>
+
+                  <button
+                    onClick={() =>
+                      triggerToast(
+                        `Cadastro salvo! Backup configurado para ${profile.backupEmail}.`
+                      )
+                    }
+                    className="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl mt-2"
+                  >
+                    {t.register.saveBtn}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================
+            ABA 6: GUIA DE LIMITAÇÃO DE SERVIÇOS E LEGISLAÇÕES DO MERCOSUL
+        ============================================================ */}
+        {activeTab === 'compliance' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">{t.compliance.title}</h2>
+              <p className="text-sm text-slate-600 mt-1">{t.compliance.desc}</p>
+            </div>
+
+            {/* AS 3 FRONTEIRAS DA REGRA DE OURO */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {t.goldenRuleItems.map((rule, i) => (
+                <div
+                  key={i}
+                  className="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 space-y-2"
+                >
+                  <span className="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                    Fronteira Legal #{i + 1}
+                  </span>
+                  <p className="text-xs text-slate-200 leading-relaxed">{rule}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* MATRIZ POR PAÍS DO MERCOSUL */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {MERCOSUR_COMPLIANCE_MATRIX.map((item) => (
+                <div
+                  key={item.country}
+                  className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4"
+                >
+                  <div className="border-b border-slate-100 pb-3">
+                    <h3 className="text-lg font-bold text-slate-900">{item.country}</h3>
+                    <p className="text-[11px] font-medium text-emerald-700 mt-1">
+                      {item.treaties}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h4 className="text-xs font-bold uppercase text-emerald-700 mb-2">
+                      ✓ Atos Permitidos (Escopo da Plataforma)
+                    </h4>
+                    <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
+                      {item.allowed.map((a, idx) => (
+                        <li key={idx}>{a}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h4 className="text-xs font-bold uppercase text-rose-700 mb-2">
+                      ✕ Atos Vedados (Privativos de Advocacia / Notariado / CRECI)
+                    </h4>
+                    <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
+                      {item.prohibited.map((p, idx) => (
+                        <li key={idx}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
